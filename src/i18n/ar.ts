@@ -56,6 +56,6 @@ const ar = {
     uploadImage: "رفع صورة",
     siteName: "جود | لوحة التحكم",
   },
-} as const;
+};
 
 export default ar;

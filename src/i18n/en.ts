@@ -56,6 +56,6 @@ const en = {
     uploadImage: "Upload Image",
     siteName: "Jod | Admin Panel",
   },
-} as const;
+};
 
 export default en;
