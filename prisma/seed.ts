@@ -11,16 +11,13 @@ async function main() {
   await prisma.admin.upsert({
     where: { username: "admin" },
     update: {},
-    create: {
-      username: "admin",
-      password: adminPassword,
-    },
+    create: { username: "admin", password: adminPassword },
   });
   console.log("✅ Admin user created (admin / admin123)");
 
   // ─── Settings ───
   const settings = [
-    { key: "heroImage", value: "/images/default-hero.svg" },
+    { key: "heroImage", value: "/images/hero-bg.jpg" },
     { key: "bioAr", value: "مطعم جود - حيث يلتقي الكرم بالطعم الأصيل. نقدم أشهى المأكولات العربية والعالمية في أجواء دافئة." },
     { key: "bioEn", value: "Jod Restaurant - Where generosity meets authentic taste. We serve the finest Arabic and international cuisine in a warm atmosphere." },
     { key: "facebook", value: "jod.restaurant" },
@@ -31,22 +28,18 @@ async function main() {
   ];
 
   for (const s of settings) {
-    await prisma.setting.upsert({
-      where: { key: s.key },
-      update: { value: s.value },
-      create: s,
-    });
+    await prisma.setting.upsert({ where: { key: s.key }, update: { value: s.value }, create: s });
   }
   console.log("✅ Settings created");
 
-  // ─── Categories ───
+  // ─── Categories (with images) ───
   const categoryData = [
-    { nameAr: "دجاج", nameEn: "Chicken", sortOrder: 1 },
-    { nameAr: "لحوم", nameEn: "Meat", sortOrder: 2 },
-    { nameAr: "بيتزا", nameEn: "Pizza", sortOrder: 3 },
-    { nameAr: "مشروبات", nameEn: "Drinks", sortOrder: 4 },
-    { nameAr: "حلويات", nameEn: "Desserts", sortOrder: 5 },
-    { nameAr: "مقبلات", nameEn: "Appetizers", sortOrder: 6 },
+    { nameAr: "دجاج", nameEn: "Chicken", imageUrl: "/images/category-chicken.jpg", sortOrder: 1 },
+    { nameAr: "لحوم", nameEn: "Meat", imageUrl: "/images/category-meat.jpg", sortOrder: 2 },
+    { nameAr: "بيتزا", nameEn: "Pizza", imageUrl: "/images/category-pizza.jpg", sortOrder: 3 },
+    { nameAr: "مشروبات", nameEn: "Drinks", imageUrl: "/images/category-drinks.jpg", sortOrder: 4 },
+    { nameAr: "حلويات", nameEn: "Desserts", imageUrl: "/images/category-desserts.jpg", sortOrder: 5 },
+    { nameAr: "مقبلات", nameEn: "Appetizers", imageUrl: "/images/category-appetizers.jpg", sortOrder: 6 },
   ];
 
   const categories: Record<string, number> = {};
@@ -54,7 +47,7 @@ async function main() {
     const cat = await prisma.category.create({ data: c });
     categories[c.nameEn.toLowerCase()] = cat.id;
   }
-  console.log("✅ Categories created");
+  console.log("✅ Categories created with images");
 
   // ─── Products with Variants ───
   const productsData = [
@@ -65,10 +58,8 @@ async function main() {
       descAr: "قطع دجاج متبلة مشوية على الفحم، تقدم مع الثومية والبطاطس",
       descEn: "Marinated chicken skewers grilled on charcoal, served with garlic sauce and fries",
       calories: 450,
-      variants: [
-        { sizeName: "200g", price: 25 },
-        { sizeName: "350g", price: 38 },
-      ],
+      imageUrl: "/images/category-chicken.jpg",
+      variants: [{ sizeName: "200g", price: 25 }, { sizeName: "350g", price: 38 }],
     },
     {
       categoryId: categories["chicken"],
@@ -77,10 +68,8 @@ async function main() {
       descAr: "دجاج متبل ببهارات هندية خاصة، مطبوخ بصلصة كريمة الطماطم",
       descEn: "Chicken marinated in special Indian spices, cooked in creamy tomato sauce",
       calories: 520,
-      variants: [
-        { sizeName: "200g", price: 28 },
-        { sizeName: "350g", price: 42 },
-      ],
+      imageUrl: "/images/category-chicken.jpg",
+      variants: [{ sizeName: "200g", price: 28 }, { sizeName: "350g", price: 42 }],
     },
     {
       categoryId: categories["chicken"],
@@ -89,11 +78,8 @@ async function main() {
       descAr: "دجاج مقرمش بتتبيلة جود السرية مع البطاطس والخبز",
       descEn: "Crispy chicken with Jod's secret seasoning, served with fries and bread",
       calories: 680,
-      variants: [
-        { sizeName: "4 قطع", price: 22 },
-        { sizeName: "8 قطع", price: 40 },
-        { sizeName: "12 قطعة", price: 55 },
-      ],
+      imageUrl: "/images/category-chicken.jpg",
+      variants: [{ sizeName: "4 قطع", price: 22 }, { sizeName: "8 قطع", price: 40 }, { sizeName: "12 قطعة", price: 55 }],
     },
     {
       categoryId: categories["meat"],
@@ -102,10 +88,8 @@ async function main() {
       descAr: "أسياخ لحم بقري مفروم متبلة مشوية على الفحم",
       descEn: "Skewers of seasoned ground beef grilled on charcoal",
       calories: 480,
-      variants: [
-        { sizeName: "200g", price: 30 },
-        { sizeName: "350g", price: 45 },
-      ],
+      imageUrl: "/images/category-meat.jpg",
+      variants: [{ sizeName: "200g", price: 30 }, { sizeName: "350g", price: 45 }],
     },
     {
       categoryId: categories["meat"],
@@ -114,10 +98,8 @@ async function main() {
       descAr: "ستيك لحم بقري طري مشوي حسب الطلب مع صوص الفلفل",
       descEn: "Tender ribeye steak grilled to order with pepper sauce",
       calories: 750,
-      variants: [
-        { sizeName: "250g", price: 65 },
-        { sizeName: "400g", price: 95 },
-      ],
+      imageUrl: "/images/category-meat.jpg",
+      variants: [{ sizeName: "250g", price: 65 }, { sizeName: "400g", price: 95 }],
     },
     {
       categoryId: categories["meat"],
@@ -126,10 +108,8 @@ async function main() {
       descAr: "لحم ضأن مطبوخ ببطء مع أرز بشاور بالبهارات العربية",
       descEn: "Slow-cooked lamb with spiced basmati rice",
       calories: 620,
-      variants: [
-        { sizeName: "شخص واحد", price: 35 },
-        { sizeName: "شخصين", price: 65 },
-      ],
+      imageUrl: "/images/category-meat.jpg",
+      variants: [{ sizeName: "شخص واحد", price: 35 }, { sizeName: "شخصين", price: 65 }],
     },
     {
       categoryId: categories["pizza"],
@@ -138,11 +118,8 @@ async function main() {
       descAr: "صلصة طماطم، جبن موزاريلا طازج، ريحان",
       descEn: "Tomato sauce, fresh mozzarella, basil",
       calories: 800,
-      variants: [
-        { sizeName: "وسط", price: 28 },
-        { sizeName: "كبير", price: 38 },
-        { sizeName: "عائلي", price: 52 },
-      ],
+      imageUrl: "/images/category-pizza.jpg",
+      variants: [{ sizeName: "وسط", price: 28 }, { sizeName: "كبير", price: 38 }, { sizeName: "عائلي", price: 52 }],
     },
     {
       categoryId: categories["pizza"],
@@ -151,10 +128,8 @@ async function main() {
       descAr: "دجاج مشوي، صوص باربيكيو، بصل أحمر، جبن موزاريلا",
       descEn: "Grilled chicken, BBQ sauce, red onion, mozzarella",
       calories: 920,
-      variants: [
-        { sizeName: "وسط", price: 32 },
-        { sizeName: "كبير", price: 44 },
-      ],
+      imageUrl: "/images/category-pizza.jpg",
+      variants: [{ sizeName: "وسط", price: 32 }, { sizeName: "كبير", price: 44 }],
     },
     {
       categoryId: categories["drinks"],
@@ -163,10 +138,8 @@ async function main() {
       descAr: "عصير برتقال طبيعي معصور طازجاً",
       descEn: "Freshly squeezed orange juice",
       calories: 120,
-      variants: [
-        { sizeName: "كوب", price: 10 },
-        { sizeName: "إبريق", price: 18 },
-      ],
+      imageUrl: "/images/category-drinks.jpg",
+      variants: [{ sizeName: "كوب", price: 10 }, { sizeName: "إبريق", price: 18 }],
     },
     {
       categoryId: categories["drinks"],
@@ -175,10 +148,8 @@ async function main() {
       descAr: "ليمون معصور طازج مع النعناع والثلج",
       descEn: "Freshly squeezed lemon with mint and ice",
       calories: 90,
-      variants: [
-        { sizeName: "كوب", price: 8 },
-        { sizeName: "إبريق", price: 15 },
-      ],
+      imageUrl: "/images/category-drinks.jpg",
+      variants: [{ sizeName: "كوب", price: 8 }, { sizeName: "إبريق", price: 15 }],
     },
     {
       categoryId: categories["drinks"],
@@ -187,10 +158,8 @@ async function main() {
       descAr: "قهوة عربية تقليدية بالهيل",
       descEn: "Traditional Arabic coffee with cardamom",
       calories: 5,
-      variants: [
-        { sizeName: "دلة صغيرة", price: 15 },
-        { sizeName: "دلة كبيرة", price: 25 },
-      ],
+      imageUrl: "/images/category-drinks.jpg",
+      variants: [{ sizeName: "دلة صغيرة", price: 15 }, { sizeName: "دلة كبيرة", price: 25 }],
     },
     {
       categoryId: categories["desserts"],
@@ -199,10 +168,8 @@ async function main() {
       descAr: "كنافة بالقشطة والقطر، تقدم ساخنة",
       descEn: "Kunafa with cream and syrup, served hot",
       calories: 450,
-      variants: [
-        { sizeName: "قطعة", price: 18 },
-        { sizeName: "صينية صغيرة", price: 35 },
-      ],
+      imageUrl: "/images/category-desserts.jpg",
+      variants: [{ sizeName: "قطعة", price: 18 }, { sizeName: "صينية صغيرة", price: 35 }],
     },
     {
       categoryId: categories["desserts"],
@@ -211,10 +178,8 @@ async function main() {
       descAr: "حلوى مصرية تقليدية بالمكسرات والقشطة",
       descEn: "Traditional Egyptian dessert with nuts and cream",
       calories: 380,
-      variants: [
-        { sizeName: "كوب", price: 15 },
-        { sizeName: "طبق", price: 28 },
-      ],
+      imageUrl: "/images/category-desserts.jpg",
+      variants: [{ sizeName: "كوب", price: 15 }, { sizeName: "طبق", price: 28 }],
     },
     {
       categoryId: categories["appetizers"],
@@ -223,10 +188,8 @@ async function main() {
       descAr: "حمص كريمي بزيت الزيتون والصنوبر",
       descEn: "Creamy hummus with olive oil and pine nuts",
       calories: 280,
-      variants: [
-        { sizeName: "صغير", price: 12 },
-        { sizeName: "كبير", price: 20 },
-      ],
+      imageUrl: "/images/category-appetizers.jpg",
+      variants: [{ sizeName: "صغير", price: 12 }, { sizeName: "كبير", price: 20 }],
     },
     {
       categoryId: categories["appetizers"],
@@ -235,10 +198,8 @@ async function main() {
       descAr: "باذنجان مشوي مع الطحينة والزبادي",
       descEn: "Grilled eggplant with tahini and yogurt",
       calories: 250,
-      variants: [
-        { sizeName: "صغير", price: 12 },
-        { sizeName: "كبير", price: 20 },
-      ],
+      imageUrl: "/images/category-appetizers.jpg",
+      variants: [{ sizeName: "صغير", price: 12 }, { sizeName: "كبير", price: 20 }],
     },
   ];
 
@@ -247,27 +208,16 @@ async function main() {
     await prisma.product.create({
       data: {
         ...productData,
-        variants: {
-          create: variants.map((v) => ({
-            sizeName: v.sizeName,
-            price: v.price,
-          })),
-        },
+        variants: { create: variants.map((v) => ({ sizeName: v.sizeName, price: v.price })) },
       },
     });
   }
-  console.log(`✅ ${productsData.length} products created with variants`);
+  console.log(`✅ ${productsData.length} products created`);
 
-  console.log("\n🎉 Database seeded successfully!");
-  console.log("📋 Admin login: admin / admin123");
-  console.log("⚠️  Change the admin password in production!");
+  console.log("\n🎉 Database seeded!");
+  console.log("📋 Admin: admin / admin123");
 }
 
 main()
-  .catch((e) => {
-    console.error("Seed error:", e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+  .catch((e) => { console.error("Seed error:", e); process.exit(1); })
+  .finally(() => prisma.$disconnect());

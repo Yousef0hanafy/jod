@@ -1,26 +1,33 @@
 "use server";
 
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { put } from "@vercel/blob";
 
-function makeId(): string {
-  return Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
-}
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
-export async function uploadImage(
-  file: File
-): Promise<{ url: string } | { error: string }> {
+export async function uploadImage(formData: FormData): Promise<{ url: string } | { error: string }> {
   try {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const filename = `img-${makeId()}.${ext}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    const file = formData.get("file") as File;
+    if (!file || !(file instanceof File)) {
+      return { error: "No file provided" };
+    }
 
-    await mkdir(uploadDir, { recursive: true });
-    await writeFile(path.join(uploadDir, filename), buffer);
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return { error: "Invalid file type. Use JPEG, PNG, WebP, or SVG." };
+    }
 
-    return { url: `/uploads/${filename}` };
-  } catch {
+    if (file.size > MAX_SIZE) {
+      return { error: "File too large. Max 5MB." };
+    }
+
+    const blob = await put(`jod-menu/${Date.now()}-${file.name}`, file, {
+      access: "public",
+      addRandomSuffix: true,
+    });
+
+    return { url: blob.url };
+  } catch (e) {
+    console.error("Upload error:", e);
     return { error: "Upload failed" };
   }
 }

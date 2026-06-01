@@ -2,6 +2,7 @@ export interface CategoryWithProducts {
   id: number;
   nameAr: string;
   nameEn: string;
+  imageUrl: string | null;
   sortOrder: number;
   products: ProductWithVariants[];
 }

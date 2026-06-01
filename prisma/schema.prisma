@@ -5,16 +5,17 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
 // ─── Categories (e.g., Chicken, Meat, Pizza, Drinks) ───
 model Category {
   id        Int       @id @default(autoincrement())
-  nameAr    String                          // Arabic name
-  nameEn    String                          // English name
+  nameAr    String
+  nameEn    String
+  imageUrl  String?
   sortOrder Int       @default(0)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -47,8 +48,8 @@ model Product {
 model ProductVariant {
   id        Int      @id @default(autoincrement())
   productId Int
-  sizeName  String                          // e.g., "100g", "200g", "Small", "Large"
-  price     Decimal  @db.Decimal(10, 2)     // SAR price
+  sizeName  String
+  price     Decimal  @db.Decimal(10, 2)
   createdAt DateTime @default(now())
 
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -59,7 +60,7 @@ model ProductVariant {
 // ─── Restaurant Settings ───
 model Setting {
   id          Int      @id @default(autoincrement())
-  key         String   @unique             // e.g., "heroImage", "bioAr", "instagram"
+  key         String   @unique
   value       String   @db.Text
   updatedAt   DateTime @updatedAt
 
@@ -70,7 +71,7 @@ model Setting {
 model Admin {
   id        Int      @id @default(autoincrement())
   username  String   @unique
-  password  String                          // bcrypt hash
+  password  String
   createdAt DateTime @default(now())
 
   @@map("admins")

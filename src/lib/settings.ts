@@ -6,7 +6,7 @@ export async function getSettings(): Promise<SettingsData> {
   const map = new Map(rows.map((r) => [r.key, r.value]));
 
   return {
-    heroImage: map.get("heroImage") || "/images/default-hero.svg",
+    heroImage: map.get("heroImage") || "/images/hero-bg.jpg",
     bioAr: map.get("bioAr") || "مطعم جود - طيب وجود",
     bioEn: map.get("bioEn") || "Jod Restaurant - Goodness & Generosity",
     facebook: map.get("facebook") || "",

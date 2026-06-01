@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 export async function createCategory(data: {
   nameAr: string;
   nameEn: string;
+  imageUrl?: string;
   sortOrder: number;
 }) {
   await prisma.category.create({ data });
@@ -15,7 +16,7 @@ export async function createCategory(data: {
 
 export async function updateCategory(
   id: number,
-  data: { nameAr: string; nameEn: string; sortOrder: number }
+  data: { nameAr: string; nameEn: string; imageUrl?: string; sortOrder: number }
 ) {
   await prisma.category.update({ where: { id }, data });
   revalidatePath("/[lang]/admin/dashboard/categories");

@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { createCategory, updateCategory, deleteCategory } from "@/lib/actions/categories";
 import { getDictionary, Lang } from "@/lib/i18n";
+import ImageUpload from "@/components/ui/ImageUpload";
+import Image from "next/image";
 
 type CategoryRow = {
   id: number;
   nameAr: string;
   nameEn: string;
+  imageUrl: string | null;
   sortOrder: number;
   _count: { products: number };
 };
@@ -42,36 +45,27 @@ export default function CategoriesClient({
         </button>
       </div>
 
-      {/* Add / Edit Form */}
+      {/* Form */}
       {(isAdding || editingId !== null) && (
         <CategoryForm
           lang={lang}
           dict={dict}
           category={editingId !== null ? categories.find((c) => c.id === editingId) || null : null}
-          onClose={() => {
-            setIsAdding(false);
-            setEditingId(null);
-          }}
+          onClose={() => { setIsAdding(false); setEditingId(null); }}
         />
       )}
 
       {/* Delete confirm */}
       {deleteConfirm !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/60 backdrop-blur-sm animate-fade-in">
           <div className="mx-4 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl animate-scale-in">
             <h3 className="text-lg font-semibold text-charcoal">{dict.admin.deleteConfirm}</h3>
             <div className="mt-4 flex justify-end gap-3">
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-charcoal-light hover:bg-cream-dark"
-              >
+              <button onClick={() => setDeleteConfirm(null)} className="rounded-lg px-4 py-2 text-sm font-medium text-charcoal-light hover:bg-cream-dark">
                 {dict.admin.cancel}
               </button>
-              <form action={deleteCategory.bind(null, deleteConfirm)}>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600"
-                >
+              <form action={async () => { await deleteCategory(deleteConfirm); }}>
+                <button type="submit" className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600">
                   {dict.admin.delete}
                 </button>
               </form>
@@ -80,67 +74,53 @@ export default function CategoriesClient({
         </div>
       )}
 
-      {/* Category list */}
-      <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-cream-dark">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-cream-dark bg-cream-dark/50">
-              <th className="px-4 py-3 text-left font-medium text-charcoal-light">{dict.admin.nameAr}</th>
-              <th className="px-4 py-3 text-left font-medium text-charcoal-light">{dict.admin.nameEn}</th>
-              <th className="px-4 py-3 text-left font-medium text-charcoal-light">{dict.admin.sortOrder}</th>
-              <th className="px-4 py-3 text-left font-medium text-charcoal-light">{dict.admin.products}</th>
-              <th className="px-4 py-3 text-right font-medium text-charcoal-light"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((cat) => (
-              <tr key={cat.id} className="border-b border-cream-dark last:border-0 hover:bg-cream/50">
-                <td className="px-4 py-3 font-medium text-charcoal">{cat.nameAr}</td>
-                <td className="px-4 py-3 text-charcoal-light">{cat.nameEn}</td>
-                <td className="px-4 py-3 text-charcoal-light">{cat.sortOrder}</td>
-                <td className="px-4 py-3 text-charcoal-light">{cat._count.products}</td>
-                <td className="px-4 py-3 text-right">
-                  <button
-                    onClick={() => setEditingId(cat.id)}
-                    className="mr-2 text-sm text-gold hover:text-gold-dark"
-                  >
-                    {dict.admin.edit}
-                  </button>
-                  <button
-                    onClick={() => setDeleteConfirm(cat.id)}
-                    className="text-sm text-red-400 hover:text-red-600"
-                  >
-                    {dict.admin.delete}
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {categories.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-12 text-center text-charcoal-light/40">
-                  {lang === "ar" ? "لا توجد أصناف" : "No categories yet"}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      {/* Categories grid with images */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {categories.map((cat) => (
+          <div key={cat.id} className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-cream-dark">
+            <div className="relative aspect-[3/2] bg-cream-dark">
+              {cat.imageUrl ? (
+                <Image src={cat.imageUrl} alt={cat.nameEn} fill className="object-cover" sizes="300px" />
+              ) : (
+                <div className="flex h-full items-center justify-center text-4xl opacity-20">📂</div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 to-transparent" />
+              <div className="absolute bottom-3 left-3 right-3">
+                <h3 className="text-lg font-bold text-white">{lang === "ar" ? cat.nameAr : cat.nameEn}</h3>
+                <p className="text-xs text-white/70">{cat._count.products} {lang === "ar" ? "منتج" : "products"}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between px-4 py-2.5">
+              <span className="text-xs text-charcoal-light/50">{dict.admin.sortOrder}: {cat.sortOrder}</span>
+              <div className="flex gap-2">
+                <button onClick={() => setEditingId(cat.id)} className="text-sm text-gold hover:text-gold-dark font-medium">
+                  {dict.admin.edit}
+                </button>
+                <button onClick={() => setDeleteConfirm(cat.id)} className="text-sm text-red-400 hover:text-red-600 font-medium">
+                  {dict.admin.delete}
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+        {categories.length === 0 && (
+          <div className="col-span-full py-12 text-center text-charcoal-light/40">
+            {lang === "ar" ? "لا توجد أصناف" : "No categories yet"}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 function CategoryForm({
-  lang,
-  dict,
-  category,
-  onClose,
+  lang, dict, category, onClose,
 }: {
-  lang: Lang;
-  dict: ReturnType<typeof getDictionary>;
-  category: CategoryRow | null;
-  onClose: () => void;
+  lang: Lang; dict: ReturnType<typeof getDictionary>;
+  category: CategoryRow | null; onClose: () => void;
 }) {
   const isEdit = category !== null;
+  const [imageUrl, setImageUrl] = useState(category?.imageUrl || "");
 
   return (
     <div className="mb-6 rounded-xl bg-white p-6 shadow-sm ring-1 ring-cream-dark">
@@ -152,56 +132,44 @@ function CategoryForm({
           const data = {
             nameAr: fd.get("nameAr") as string,
             nameEn: fd.get("nameEn") as string,
+            imageUrl: imageUrl || undefined,
             sortOrder: parseInt(fd.get("sortOrder") as string) || 0,
           };
-          if (isEdit) {
-            await updateCategory(category!.id, data);
-          } else {
-            await createCategory(data);
-          }
+          if (isEdit) await updateCategory(category!.id, data as any);
+          else await createCategory(data as any);
           onClose();
         }}
-        className="grid gap-4 sm:grid-cols-3"
+        className="space-y-4"
       >
-        <div>
-          <label className="mb-1 block text-xs font-medium text-charcoal-light">{dict.admin.nameAr}</label>
-          <input
-            name="nameAr"
-            defaultValue={category?.nameAr || ""}
-            required
-            className="w-full rounded-lg border border-cream-dark bg-cream px-3 py-2 text-sm text-charcoal focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-charcoal-light">{dict.admin.nameAr}</label>
+            <input name="nameAr" defaultValue={category?.nameAr || ""} required
+              className="w-full rounded-lg border border-cream-dark bg-cream px-3 py-2 text-sm text-charcoal focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20" />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-charcoal-light">{dict.admin.nameEn}</label>
+            <input name="nameEn" defaultValue={category?.nameEn || ""} required
+              className="w-full rounded-lg border border-cream-dark bg-cream px-3 py-2 text-sm text-charcoal focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20" />
+          </div>
         </div>
+
         <div>
-          <label className="mb-1 block text-xs font-medium text-charcoal-light">{dict.admin.nameEn}</label>
-          <input
-            name="nameEn"
-            defaultValue={category?.nameEn || ""}
-            required
-            className="w-full rounded-lg border border-cream-dark bg-cream px-3 py-2 text-sm text-charcoal focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
-          />
+          <label className="mb-1 block text-xs font-medium text-charcoal-light">{dict.admin.image}</label>
+          <ImageUpload currentUrl={imageUrl} lang={lang} dict={dict} onUploaded={setImageUrl} />
         </div>
+
         <div>
           <label className="mb-1 block text-xs font-medium text-charcoal-light">{dict.admin.sortOrder}</label>
-          <input
-            name="sortOrder"
-            type="number"
-            defaultValue={category?.sortOrder ?? 0}
-            className="w-full rounded-lg border border-cream-dark bg-cream px-3 py-2 text-sm text-charcoal focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
-          />
+          <input name="sortOrder" type="number" defaultValue={category?.sortOrder ?? 0}
+            className="w-32 rounded-lg border border-cream-dark bg-cream px-3 py-2 text-sm text-charcoal focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20" />
         </div>
-        <div className="flex gap-2 sm:col-span-3">
-          <button
-            type="submit"
-            className="rounded-lg bg-gold px-5 py-2 text-sm font-semibold text-white transition hover:bg-gold-dark"
-          >
+
+        <div className="flex gap-3">
+          <button type="submit" className="rounded-lg bg-gold px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-gold/20 transition hover:bg-gold-dark">
             {dict.admin.save}
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg px-5 py-2 text-sm font-medium text-charcoal-light hover:bg-cream-dark"
-          >
+          <button type="button" onClick={onClose} className="rounded-lg px-5 py-2 text-sm font-medium text-charcoal-light hover:bg-cream-dark">
             {dict.admin.cancel}
           </button>
         </div>
