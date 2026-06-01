@@ -13,7 +13,7 @@ export default async function ProductsPage({
   const l = parseLang(lang);
   const dict = getDictionary(l);
 
-  const [products, categories] = await Promise.all([
+  const [rawProducts, categories] = await Promise.all([
     prisma.product.findMany({
       orderBy: { createdAt: "desc" },
       include: {
@@ -27,9 +27,18 @@ export default async function ProductsPage({
     }),
   ]);
 
+  // Convert Decimal price to string for client components
+  const products = rawProducts.map((p) => ({
+    ...p,
+    variants: p.variants.map((v) => ({
+      ...v,
+      price: v.price.toString(),
+    })),
+  }));
+
   return (
     <ProductsClient
-      products={products}
+      products={products as any}
       categories={categories}
       lang={l}
       dict={dict}

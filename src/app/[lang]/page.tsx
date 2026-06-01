@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
-import { getDictionary, parseLang, getText } from "@/lib/i18n";
+import { getDictionary, parseLang } from "@/lib/i18n";
 import Header from "@/components/ui/Header";
 import MenuClient from "./MenuClient";
 import { CategoryWithProducts } from "@/types";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 60; // ISR: revalidate every minute
 
 async function getCategories(): Promise<CategoryWithProducts[]> {
-  return prisma.category.findMany({
+  const raw = await prisma.category.findMany({
     orderBy: { sortOrder: "asc" },
     include: {
       products: {
@@ -22,6 +22,17 @@ async function getCategories(): Promise<CategoryWithProducts[]> {
       },
     },
   });
+  // Convert Decimal → string for client components
+  return raw.map((cat) => ({
+    ...cat,
+    products: cat.products.map((p) => ({
+      ...p,
+      variants: p.variants.map((v) => ({
+        ...v,
+        price: v.price.toString(),
+      })),
+    })),
+  })) as any;
 }
 
 export default async function HomePage({
