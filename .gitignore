@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.next/
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# Build
+out/
+build/
+dist/
+
+# Prisma
+prisma/*.db
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Uploads (keep placeholder)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Arena
+.arena/
